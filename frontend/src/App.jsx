@@ -1,49 +1,16 @@
-import { useMemo, useState } from 'react'
-import { BookOpen, CalendarDays, Check, ChevronDown, ChevronLeft, FileText, Home, Link2, List, LogOut, Menu, Moon, PenLine, Plus, Search, Sun, Trash2, UserRound, X } from 'lucide-react'
-import './App.css'
-
-const starterNotes = [
-  { id: 1, title: 'Project Ideas', body: 'Build a notes app with modern stack.\n\n• Keep the interface calm and focused\n• Add search and quick capture\n• Make it feel great on every screen', date: 'Apr 25, 2025', color: 'blue' },
-  { id: 2, title: 'Study Plan', body: 'React, Node.js, MySQL...\n\nReview components and hooks, then build a small project to put everything into practice.', date: 'Apr 24, 2025', color: 'green' },
-  { id: 3, title: 'Workout Plan', body: 'Gym 3 times a week.\n\nMonday — Upper body\nWednesday — Lower body\nFriday — Full body', date: 'Apr 20, 2025', color: 'orange' },
-  { id: 4, title: 'Travel Bucket List', body: 'Japan, Iceland...\n\nSee Kyoto in spring, explore the northern lights, and take the long way home.', date: 'Apr 18, 2025', color: 'purple' },
-]
-
-function App() {
-  const [notes, setNotes] = useState(() => { try { return JSON.parse(localStorage.getItem('notely-notes')) || starterNotes } catch { return starterNotes } })
-  const [page, setPage] = useState('dashboard')
-  const [auth, setAuth] = useState('login')
-  const [query, setQuery] = useState('')
-  const [note, setNote] = useState(null)
-  const [title, setTitle] = useState('')
-  const [body, setBody] = useState('')
-  const [dark, setDark] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [toast, setToast] = useState('')
-  const visibleNotes = useMemo(() => notes.filter((item) => `${item.title} ${item.body}`.toLowerCase().includes(query.toLowerCase())), [notes, query])
-
-  function saveNotes(next) { setNotes(next); localStorage.setItem('notely-notes', JSON.stringify(next)) }
-  function openEditor(item = null) { setNote(item); setTitle(item?.title || ''); setBody(item?.body || ''); setPage('editor') }
-  function saveNote() {
-    if (!title.trim()) { setToast('Give your note a title first'); return }
-    const today = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date())
-    const next = note ? notes.map((item) => item.id === note.id ? { ...item, title: title.trim(), body, date: today } : item) : [{ id: Date.now(), title: title.trim(), body, date: today, color: ['blue', 'green', 'orange', 'purple'][notes.length % 4] }, ...notes]
-    saveNotes(next); setPage('dashboard'); setToast(note ? 'Note updated' : 'Note saved'); setTimeout(() => setToast(''), 2400)
-  }
-  function removeNote(id) { saveNotes(notes.filter((item) => item.id !== id)); setToast('Note deleted'); setTimeout(() => setToast(''), 2400) }
-  function logout() { setPage('auth'); setAuth('login') }
-
-  if (page === 'auth') return <main className="auth-shell"><section className="welcome-panel"><div className="welcome-art"><BookOpen size={62} strokeWidth={1.4}/><PenLine size={36} className="art-pen"/></div><h1>Welcome to<br/>Notes App</h1><p>Your ideas, always with you.</p><span className="welcome-orb orb-one"/><span className="welcome-orb orb-two"/></section><section className="auth-panel"><div className="auth-tabs"><button className={auth === 'login' ? 'active' : ''} onClick={() => setAuth('login')}>Login</button><button className={auth === 'signup' ? 'active' : ''} onClick={() => setAuth('signup')}>Sign Up</button></div><div className="auth-content"><div className="eyebrow">YOUR SPACE, READY WHEN YOU ARE</div><h2>{auth === 'login' ? 'Login to your account' : 'Create your account'}</h2><label className="field"><span>✉</span><input type="email" placeholder="Email address"/></label>{auth === 'signup' && <label className="field"><UserRound size={17}/><input placeholder="Full name"/></label>}<label className="field"><span>♙</span><input type="password" placeholder="Password"/></label><button className="primary full" onClick={() => setPage('dashboard')}>{auth === 'login' ? 'Log In' : 'Create account'} <span>→</span></button><div className="or"><i/>OR<i/></div><p className="switch-auth">{auth === 'login' ? "Don't have an account?" : 'Already have an account?'} <button onClick={() => setAuth(auth === 'login' ? 'signup' : 'login')}>{auth === 'login' ? 'Sign Up' : 'Log In'}</button></p></div><div className="auth-footer">A little space for your big ideas <span>✦</span></div></section></main>
-
-  return <div className={`app-frame ${dark ? 'dark' : ''}`}>
-    <aside className={`sidebar ${menuOpen ? 'show' : ''}`}><div className="brand"><div className="brand-icon"><BookOpen size={23}/></div><span>notely<span className="brand-dot">.</span></span></div><p className="nav-label">WORKSPACE</p><nav><button className={page === 'dashboard' ? 'selected' : ''} onClick={() => { setPage('dashboard'); setMenuOpen(false) }}><Home size={17}/>Dashboard</button><button className={page === 'profile' ? 'selected' : ''} onClick={() => { setPage('profile'); setMenuOpen(false) }}><UserRound size={17}/>Profile</button></nav><div className="sidebar-bottom"><div className="sidebar-tip"><span className="tip-star">✦</span><strong>A quiet mind<br/>starts here.</strong><small>Your thoughts have a home.</small></div><button className="nav-logout" onClick={logout}><LogOut size={17}/>Log out</button><div className="sidebar-meta">MADE FOR YOUR THOUGHTS <span>✿</span></div></div></aside>
-    <main className="main-area"><header className="topbar"><button className="mobile-menu icon-button" aria-label="Open menu" onClick={() => setMenuOpen(!menuOpen)}><Menu size={19}/></button><div className="breadcrumb"><span>Workspace</span><span className="crumb-slash">/</span><b>{page === 'dashboard' ? 'My notes' : page === 'editor' ? note ? 'Edit note' : 'New note' : 'Your profile'}</b></div><div className="top-actions"><button className="icon-button theme-button" aria-label="Toggle theme" onClick={() => setDark(!dark)}>{dark ? <Sun size={18}/> : <Moon size={18}/>}</button><div className="top-divider"/><button className="account-chip" onClick={() => setPage('profile')}><span className="avatar-mini">JD</span><span className="account-name">Jamie Doe</span><ChevronDown size={15}/></button></div></header>
-      {page === 'dashboard' && <div className="page-content"><div className="welcome-row"><div><div className="eyebrow">MONDAY, APRIL 28, 2025 <span className="sun-mark">✳</span></div><h1>Your thoughts,<br className="mobile-break"/> in one place<span className="heading-period">.</span></h1><p className="page-subtitle">A little clarity goes a long way. Pick up where you left off.</p></div><button className="primary new-note" onClick={() => openEditor()}><Plus size={18}/>New note</button></div><div className="toolbar"><div className="search-box"><Search size={17}/><input aria-label="Search notes" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search your notes..."/>{query && <button aria-label="Clear search" onClick={() => setQuery('')}><X size={15}/></button>}</div><div className="note-count"><span className="count-dot"/>{notes.length} notes <span className="count-muted">in your space</span></div></div><div className="section-heading"><h2>Recent notes</h2><span>{visibleNotes.length} {query ? 'results' : 'notes'}</span></div>{visibleNotes.length ? <div className="notes-grid">{visibleNotes.map((item, index) => <article key={item.id} className={`note-card tone-${item.color}`} style={{'--delay': `${index * 55}ms`}}><div className="card-top"><span className="note-type"><FileText size={14}/> NOTE</span><button className="more-button" aria-label="Delete note" onClick={() => removeNote(item.id)}><Trash2 size={15}/></button></div><button className="note-main" onClick={() => openEditor(item)}><h3>{item.title}</h3><p>{item.body || 'A blank page, ready for your next thought.'}</p></button><div className="card-footer"><span><CalendarDays size={14}/>{item.date}</span><button onClick={() => openEditor(item)} aria-label="Edit note"><PenLine size={15}/></button></div><span className="card-index">0{index + 1}</span></article>)}</div> : <div className="empty-state"><span className="empty-icon"><Search size={24}/></span><h3>No notes found</h3><p>Try a different search, or start a fresh note.</p><button className="text-button" onClick={() => { setQuery(''); openEditor() }}>Create a note <span>→</span></button></div>}<div className="bottom-note"><span className="bottom-line"/><span>Make room for what matters <span className="bottom-spark">✳</span></span><span className="bottom-line"/></div></div>}
-
-      {page === 'editor' && <div className="page-content editor-page"><button className="back-link" onClick={() => setPage('dashboard')}><ChevronLeft size={17}/>Back to notes</button><div className="editor-heading"><div><div className="eyebrow">YOUR WORKSPACE / NOTE</div><h1>{note ? 'A thought, refined.' : 'Capture a thought.'}</h1><p className="page-subtitle">Get it out of your head and onto the page.</p></div><span className="editor-leaf">✳</span></div><section className="editor-card"><label className="input-label" htmlFor="note-title">NOTE TITLE</label><input id="note-title" className="title-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Give this note a name..." autoFocus/><div className="editor-divider"/><div className="editor-tools"><span className="tool-label">WRITE</span><div className="tool-separator"/><button aria-label="Bold" onClick={() => document.execCommand('bold')}><b>B</b></button><button aria-label="Italic" onClick={() => document.execCommand('italic')}><i>I</i></button><button aria-label="Underline" onClick={() => document.execCommand('underline')}><u>U</u></button><div className="tool-separator"/><button aria-label="Bulleted list" onClick={() => document.execCommand('insertUnorderedList')}><List size={17}/></button><button aria-label="Insert link" onClick={() => { const url = window.prompt('Enter a link'); if (url) document.execCommand('createLink', false, url) }}><Link2 size={17}/></button></div><div className="writing-area" contentEditable suppressContentEditableWarning data-placeholder="Start writing... let your thoughts wander." onInput={(e) => setBody(e.currentTarget.innerText)}>{body}</div><div className="editor-footer"><span><span className="autosave-dot"/> {body.trim() ? `${body.trim().split(/\s+/).length} words` : 'Saved locally as you write'}</span><div><button className="secondary" onClick={() => setPage('dashboard')}>Cancel</button><button className="primary save-button" onClick={saveNote}><Check size={16}/>{note ? 'Save changes' : 'Save note'}</button></div></div></section><p className="editor-footnote"><span>✦</span> There is no perfect way to begin. Just begin.</p></div>}
-
-      {page === 'profile' && <div className="page-content profile-page"><div className="eyebrow">ACCOUNT / PROFILE</div><div className="profile-heading"><div><h1>Your space,<br/>your story<span className="heading-period">.</span></h1><p className="page-subtitle">The person behind all those good ideas.</p></div><span className="profile-decoration">✿</span></div><section className="profile-card"><div className="profile-cover"><span className="cover-star star-a">✳</span><span className="cover-star star-b">✦</span><span className="profile-avatar">JD</span></div><div className="profile-identity"><h2>Jamie Doe</h2><p>john.doe@example.com</p><span className="member-pill"><span/> YOUR NOTELY ACCOUNT</span></div><div className="profile-stats"><div><span className="stat-icon"><FileText size={17}/></span><small>NOTES WRITTEN</small><strong>{notes.length.toString().padStart(2, '0')}</strong></div><div><span className="stat-icon"><CalendarDays size={17}/></span><small>MEMBER SINCE</small><strong>Apr 2025</strong></div></div><button className="logout-button" onClick={logout}><LogOut size={17}/>Log out of your account</button></section><p className="profile-quote">“Collect moments, ideas, and everything in between.”</p></div>}
-    </main>{toast && <div className="toast"><Check size={16}/>{toast}</div>}</div>
+import { Toaster } from 'react-hot-toast';
+import AppRoutes from './routes/AppRoutes';
+export default function App() {
+  return (
+    <>
+      <AppRoutes />
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 2800,
+          style: { borderRadius: '12px', fontSize: '13px' },
+        }}
+      />
+    </>
+  );
 }
-
-export default App

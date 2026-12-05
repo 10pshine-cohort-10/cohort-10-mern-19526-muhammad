@@ -1,16 +1,32 @@
-# React + Vite
+# Leafnote — Notes App Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A responsive React + Vite notes application using a forest-green theme. The frontend connects to the Leafnote API in the sibling `backend/` folder by default.
 
-Currently, two official plugins are available:
+## Requirements
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 18+
+- npm
 
-## React Compiler
+## Run locally
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+copy .env.example .env
+npm run dev
+```
 
-## Expanding the Oxlint configuration
+Open the local URL printed by Vite.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Create an account through the Sign Up screen after starting the backend and MongoDB.
+
+## Frontend features
+
+- Login and signup forms with validation
+- Protected routes and logout
+- Dashboard with search, sorting, grid/list view
+- Create, edit and delete notes
+- Rich text editor (basic browser formatting commands)
+- Profile editing and settings screen
+- Responsive sidebar and mobile layouts
+
+Configure `VITE_API_BASE_URL` in `.env` (default `http://localhost:5000/api`). See the root `README.md` for complete backend setup. If you explicitly want the original browser demo data, set `VITE_USE_MOCKS=true`; this is off by default.
